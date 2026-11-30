@@ -156,8 +156,6 @@ struct App {
     paused_user: bool,
     /// Jeda otomatis karena layar penuh/lock/layar mati.
     paused_power: bool,
-    /// True bila sesi sebelumnya tidak bersih; lewati auto-sembunyikan ikon sesi ini.
-    restored_stale_icons: bool,
     config_watcher: Option<notify::RecommendedWatcher>,
     last_power_poll: Instant,
     cached_on_battery: bool,
@@ -233,7 +231,6 @@ impl App {
             power: None,
             paused_user: false,
             paused_power: false,
-            restored_stale_icons: false,
             config_watcher: None,
             last_power_poll: Instant::now(),
             cached_on_battery: false,
@@ -432,15 +429,13 @@ impl App {
         log_info!("state dimuat: {} item tersimpan", state.items.len());
 
         // Jaminan pemulihan (spec §7.4 / AGENTS §5.2): bila sesi sebelumnya tidak
-        // bersih, ikon desktop mungkin tertinggal tersembunyi. Pulihkan dan lewati
-        // auto-sembunyikan agar pengguna tidak kehilangan ikon.
+        // bersih, bersihkan flag stale dan pulihkan ikon bila config tidak menyembunyikannya.
         if state.icons_hidden_by_us {
-            log_warn!(
-                "sesi sebelumnya tidak bersih: ikon desktop tertinggal tersembunyi; memulihkan"
-            );
-            let _ = platform::icons::set_native_icons(true);
+            log_warn!("sesi sebelumnya tidak bersih: flag icons_hidden_by_us masih aktif");
+            if !self.config.general.hide_native_icons {
+                let _ = platform::icons::set_native_icons(true);
+            }
             state.icons_hidden_by_us = false;
-            self.restored_stale_icons = true;
             self.state_dirty = true;
             self.last_state_change = Instant::now();
         }
@@ -1363,7 +1358,7 @@ impl App {
     }
 
     fn apply_native_icons_setting(&mut self) {
-        let visible = !self.config.general.hide_native_icons || self.restored_stale_icons;
+        let visible = !self.config.general.hide_native_icons;
         if let Err(e) = platform::icons::set_native_icons(visible) {
             log_warn!("gagal mengatur ikon desktop asli: {e}");
         }
@@ -1981,6 +1976,7 @@ impl ApplicationHandler<SystemEvent> for App {
                         self.ensure_attached(event_loop);
                     }
                 }
+                self.apply_native_icons_setting();
             }
             SystemEvent::WakeUp => {
                 // Bangun dari ControlFlow::Wait; `about_to_wait` akan mem-poll channel.

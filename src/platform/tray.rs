@@ -18,7 +18,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
     GetCursorPos, LoadIconW, PostMessageW, RegisterClassExW, SetForegroundWindow, TrackPopupMenu,
     HICON, HMENU, IDI_APPLICATION, MF_CHECKED, MF_SEPARATOR, MF_STRING, MF_UNCHECKED,
     TPM_LEFTALIGN, TPM_NONOTIFY, TPM_RETURNCMD, TPM_RIGHTBUTTON, TPM_TOPALIGN, WM_APP,
-    WM_LBUTTONUP, WM_NULL, WM_RBUTTONUP, WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
+    WM_ENDSESSION, WM_LBUTTONUP, WM_NULL, WM_RBUTTONUP, WNDCLASSEXW, WS_EX_NOACTIVATE,
+    WS_EX_TOOLWINDOW, WS_POPUP,
 };
 use winit::event_loop::EventLoopProxy;
 
@@ -171,6 +172,10 @@ unsafe extern "system" fn tray_wndproc(
     wparam: WPARAM,
     lparam: LPARAM,
 ) -> LRESULT {
+    if msg == WM_ENDSESSION && wparam.0 != 0 {
+        crate::platform::icons::force_show_native_icons();
+        return LRESULT(0);
+    }
     if msg == TRAY_CALLBACK_MSG {
         let ev = (lparam.0 & 0xFFFF) as u32;
         if ev == WM_RBUTTONUP || ev == WM_LBUTTONUP {
