@@ -16,9 +16,9 @@ use windows::Win32::UI::Shell::{
 use windows::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow,
     GetCursorPos, LoadIconW, PostMessageW, RegisterClassExW, SetForegroundWindow, TrackPopupMenu,
-    HICON, HMENU, IDI_APPLICATION, MF_SEPARATOR, MF_STRING, TPM_LEFTALIGN, TPM_NONOTIFY,
-    TPM_RETURNCMD, TPM_RIGHTBUTTON, TPM_TOPALIGN, WM_APP, WM_LBUTTONUP, WM_NULL, WM_RBUTTONUP,
-    WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
+    HICON, HMENU, IDI_APPLICATION, MF_CHECKED, MF_SEPARATOR, MF_STRING, MF_UNCHECKED,
+    TPM_LEFTALIGN, TPM_NONOTIFY, TPM_RETURNCMD, TPM_RIGHTBUTTON, TPM_TOPALIGN, WM_APP,
+    WM_LBUTTONUP, WM_NULL, WM_RBUTTONUP, WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
 };
 use winit::event_loop::EventLoopProxy;
 
@@ -29,7 +29,8 @@ const CMD_TOGGLE_ICONS: usize = 101;
 const CMD_TOGGLE_PAUSE: usize = 102;
 const CMD_TOGGLE_OVERLAY: usize = 103;
 const CMD_OPEN_DATA: usize = 104;
-const CMD_QUIT: usize = 105;
+const CMD_TOGGLE_AUTOSTART: usize = 105;
+const CMD_QUIT: usize = 106;
 
 /// Aksi yang dipilih pengguna dari menu ikon tray.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,6 +39,7 @@ pub enum TrayAction {
     TogglePause,
     ToggleOverlay,
     OpenDataFolder,
+    ToggleAutostart,
     Quit,
 }
 
@@ -45,6 +47,7 @@ static PROXY: OnceLock<EventLoopProxy<SystemEvent>> = OnceLock::new();
 static STATE_PAUSED: AtomicBool = AtomicBool::new(false);
 static STATE_ICONS_HIDDEN: AtomicBool = AtomicBool::new(false);
 static STATE_OVERLAY: AtomicBool = AtomicBool::new(false);
+static STATE_AUTOSTART: AtomicBool = AtomicBool::new(false);
 
 /// Pengelola ikon tray. Menghapus ikon tray & jendelanya saat di-drop.
 pub struct Tray {
@@ -92,10 +95,11 @@ impl Tray {
     }
 
     /// Memperbarui label status yang ditampilkan di menu tray.
-    pub fn set_state(&self, paused: bool, icons_hidden: bool, overlay: bool) {
+    pub fn set_state(&self, paused: bool, icons_hidden: bool, overlay: bool, autostart: bool) {
         STATE_PAUSED.store(paused, Ordering::Relaxed);
         STATE_ICONS_HIDDEN.store(icons_hidden, Ordering::Relaxed);
         STATE_OVERLAY.store(overlay, Ordering::Relaxed);
+        STATE_AUTOSTART.store(autostart, Ordering::Relaxed);
     }
 
     /// Memasang ulang ikon tray setelah Explorer restart (`TaskbarCreated`).
@@ -206,6 +210,12 @@ unsafe fn show_tray_menu(hwnd: HWND) {
         append_str(menu, CMD_TOGGLE_PAUSE, pause_label);
         append_str(menu, CMD_TOGGLE_OVERLAY, overlay_label);
         append_str(menu, CMD_OPEN_DATA, strings::TRAY_OPEN_DATA);
+        append_check_str(
+            menu,
+            CMD_TOGGLE_AUTOSTART,
+            strings::TRAY_AUTOSTART,
+            STATE_AUTOSTART.load(Ordering::Relaxed),
+        );
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
         append_str(menu, CMD_QUIT, strings::TRAY_QUIT);
 
@@ -229,6 +239,7 @@ unsafe fn show_tray_menu(hwnd: HWND) {
             CMD_TOGGLE_PAUSE => Some(TrayAction::TogglePause),
             CMD_TOGGLE_OVERLAY => Some(TrayAction::ToggleOverlay),
             CMD_OPEN_DATA => Some(TrayAction::OpenDataFolder),
+            CMD_TOGGLE_AUTOSTART => Some(TrayAction::ToggleAutostart),
             CMD_QUIT => Some(TrayAction::Quit),
             _ => None,
         };
@@ -244,4 +255,11 @@ unsafe fn append_str(menu: HMENU, id: usize, text: &str) {
     let wide: Vec<u16> = text.encode_utf16().chain(std::iter::once(0)).collect();
     // SAFETY: menu valid dan wide berakhiran null.
     let _ = unsafe { AppendMenuW(menu, MF_STRING, id, PCWSTR(wide.as_ptr())) };
+}
+
+unsafe fn append_check_str(menu: HMENU, id: usize, text: &str, checked: bool) {
+    let wide: Vec<u16> = text.encode_utf16().chain(std::iter::once(0)).collect();
+    let flag = if checked { MF_CHECKED } else { MF_UNCHECKED };
+    // SAFETY: menu valid dan wide berakhiran null.
+    let _ = unsafe { AppendMenuW(menu, MF_STRING | flag, id, PCWSTR(wide.as_ptr())) };
 }

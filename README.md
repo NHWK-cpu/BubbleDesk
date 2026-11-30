@@ -227,7 +227,7 @@ The compiled executable is placed at `target/release/bubbledesk.exe`.
 ### Build MSI Installer
 
 ```sh
-wix build installer/bubbledesk.wxs -d Version=0.1.0 -d ExePath=target/release/bubbledesk.exe -o dist/BubbleDesk-0.1.0-x86_64.msi
+wix build installer/bubbledesk.wxs -ext WixToolset.UI.wixext -d Version=0.1.0 -d ExePath=target/release/bubbledesk.exe -o dist/BubbleDesk-0.1.0-x86_64.msi
 ```
 
 </details>

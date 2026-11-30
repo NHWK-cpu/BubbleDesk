@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package
       Name="BubbleDesk"
       Manufacturer="Hafizh Ammar Muflih"
@@ -16,6 +17,20 @@
     <Property Id="ARPPRODUCTICON" Value="AppIcon" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/NHWK-cpu/BubbleDesk" />
 
+    <!-- UI Wizard & opsi jalankan setelah pemasangan selesai -->
+    <WixVariable Id="WixUILicenseRtf" Value="installer\license.rtf" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Jalankan BubbleDesk sekarang" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <ui:WixUI Id="WixUI_FeatureTree" />
+    <UI>
+      <Publish
+          Dialog="ExitDialog"
+          Control="Finish"
+          Event="DoAction"
+          Value="LaunchApplication"
+          Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 and NOT Installed" />
+    </UI>
+
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="ProgramsFolder" Name="Programs">
         <Directory Id="INSTALLFOLDER" Name="BubbleDesk" />
@@ -26,11 +41,30 @@
       <Directory Id="AppMenuFolder" Name="BubbleDesk" />
     </StandardDirectory>
 
-    <Feature Id="MainFeature" Title="BubbleDesk" Level="1">
+    <Feature
+        Id="MainFeature"
+        Title="BubbleDesk"
+        Description="Aplikasi utama BubbleDesk dan pintasan Start Menu."
+        AllowAbsent="no"
+        Level="1">
       <ComponentGroupRef Id="AppFiles" />
       <ComponentRef Id="StartMenuShortcut" />
-      <ComponentRef Id="UninstallRegistryCleanup" />
+      <Feature
+          Id="AutostartFeature"
+          Title="Mulai bersama Windows"
+          Description="Daftarkan BubbleDesk di Startup Windows (Task Manager > Startup apps)."
+          Level="1">
+        <ComponentRef Id="AutostartRegistry" />
+      </Feature>
     </Feature>
+
+    <CustomAction
+        Id="LaunchApplication"
+        FileRef="BubbleDeskExe"
+        ExeCommand=""
+        Execute="immediate"
+        Impersonate="yes"
+        Return="asyncNoWait" />
 
     <!-- Jalankan pembersihan ikon & autostart sebelum file dihapus saat uninstall -->
     <CustomAction
@@ -75,17 +109,13 @@
           KeyPath="yes" />
     </Component>
 
-    <Component Id="UninstallRegistryCleanup" Directory="INSTALLFOLDER" Guid="e04b5d43-9f7c-4d14-ab45-445566778899">
-      <RemoveRegistryValue
-          Root="HKCU"
-          Key="Software\Microsoft\Windows\CurrentVersion\Run"
-          Name="BubbleDesk" />
+    <Component Id="AutostartRegistry" Directory="INSTALLFOLDER" Guid="f15c6e54-0a8d-4e25-bc56-5566778899aa">
       <RegistryValue
           Root="HKCU"
-          Key="Software\BubbleDesk"
-          Name="cleanup_marker"
-          Type="integer"
-          Value="1"
+          Key="Software\Microsoft\Windows\CurrentVersion\Run"
+          Name="BubbleDesk"
+          Type="string"
+          Value="&quot;[INSTALLFOLDER]bubbledesk.exe&quot;"
           KeyPath="yes" />
     </Component>
   </Fragment>

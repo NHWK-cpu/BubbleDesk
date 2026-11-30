@@ -98,7 +98,15 @@ fn main() -> ExitCode {
     );
 
     // Selaraskan entri autostart registry dengan konfigurasi (spec §15, M5).
-    platform::autostart::sync_with_config(config.general.start_with_windows);
+    // Jika `config.toml` belum ada atau tidak menyebut `start_with_windows`,
+    // pertahankan entri yang sudah dipasang oleh installer / menu tray.
+    if config::has_explicit_start_with_windows(&dir) {
+        platform::autostart::sync_with_config(config.general.start_with_windows);
+    } else if platform::autostart::is_enabled() {
+        platform::autostart::sync_with_config(true);
+    } else {
+        log_info!("status autostart registry: false");
+    }
 
     // Bantuan pengujian: jalankan UI sungguhan lalu keluar sendiri setelah N ms.
     let exit_after_ms = std::env::var("BUBBLEDESK_EXIT_AFTER_MS")

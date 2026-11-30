@@ -126,6 +126,20 @@ impl Config {
     }
 }
 
+/// Mengembalikan `true` jika `config.toml` ada dan secara eksplisit menyetel `general.start_with_windows`.
+pub fn has_explicit_start_with_windows(dir: &Path) -> bool {
+    let Ok(text) = std::fs::read_to_string(dir.join("config.toml")) else {
+        return false;
+    };
+    let Ok(table) = toml::from_str::<toml::Table>(&text) else {
+        return false;
+    };
+    table
+        .get("general")
+        .and_then(|v| v.as_table())
+        .is_some_and(|g| g.contains_key("start_with_windows"))
+}
+
 impl Default for General {
     fn default() -> Self {
         Self {
@@ -256,6 +270,20 @@ mod tests {
         assert_eq!(c.render.background, Background::Wallpaper);
         assert_eq!(c.render.fps_cap, 60);
         assert_eq!(c.physics.damping, 3.0);
+    }
+
+    #[test]
+    fn deteksi_start_with_windows_eksplisit() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        assert!(!has_explicit_start_with_windows(dir.path()));
+        std::fs::write(dir.path().join("config.toml"), "[render]\nfps_cap = 30\n").expect("tulis");
+        assert!(!has_explicit_start_with_windows(dir.path()));
+        std::fs::write(
+            dir.path().join("config.toml"),
+            "[general]\nstart_with_windows = false\n",
+        )
+        .expect("tulis");
+        assert!(has_explicit_start_with_windows(dir.path()));
     }
 
     #[test]

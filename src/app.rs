@@ -1345,6 +1345,7 @@ impl App {
                 self.paused(),
                 platform::icons::icons_hidden_flag(),
                 self.overlay_active,
+                platform::autostart::is_enabled(),
             );
         }
     }
@@ -1394,6 +1395,15 @@ impl App {
                 if let Err(e) = platform::launch::open_folder(&self.app_data_dir) {
                     log_warn!("gagal membuka folder data: {e}");
                 }
+            }
+            TrayAction::ToggleAutostart => {
+                let next = !platform::autostart::is_enabled();
+                if let Err(e) = platform::autostart::set_enabled(next) {
+                    log_warn!("gagal mengubah status autostart: {e}");
+                } else {
+                    log_info!("autostart diubah dari tray: enabled={next}");
+                }
+                self.sync_tray_state();
             }
             TrayAction::Quit => self.shutdown(event_loop),
         }

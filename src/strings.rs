@@ -84,6 +84,7 @@ pub const TRAY_RESUME: &str = "Lanjutkan";
 pub const TRAY_OVERLAY_SHOW: &str = "Tampilkan overlay debug";
 pub const TRAY_OVERLAY_HIDE: &str = "Sembunyikan overlay debug";
 pub const TRAY_OPEN_DATA: &str = "Buka folder data";
+pub const TRAY_AUTOSTART: &str = "Mulai bersama Windows";
 pub const TRAY_QUIT: &str = "Keluar";
 
 #[cfg(test)]
