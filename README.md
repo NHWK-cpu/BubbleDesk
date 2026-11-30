@@ -9,9 +9,9 @@
   <a href="README.id.md">Bahasa Indonesia</a>
 </p>
 
-[![Release](https://img.shields.io/github/v/release/NHWK-cpu/BubbleDesk?style=flat-square&color=0078D4&label=Release)](https://github.com/NHWK-cpu/BubbleDesk/releases/tag/v0.1.0)
+[![Release](https://img.shields.io/github/v/release/NHWK-cpu/BubbleDesk?style=flat-square&color=0078D4&label=Release)](https://github.com/NHWK-cpu/BubbleDesk/releases/tag/v0.1.1)
 [![CI](https://img.shields.io/github/actions/workflow/status/NHWK-cpu/BubbleDesk/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/NHWK-cpu/BubbleDesk/actions/workflows/ci.yml)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2022H2%2B-0078D6?style=flat-square&logo=windows)](https://github.com/NHWK-cpu/BubbleDesk/releases/tag/v0.1.0)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2022H2%2B-0078D6?style=flat-square&logo=windows)](https://github.com/NHWK-cpu/BubbleDesk/releases/tag/v0.1.1)
 [![Rust](https://img.shields.io/badge/Built%20with-Rust%20%2B%20wgpu-orange?style=flat-square&logo=rust)](Cargo.toml)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-blue?style=flat-square)](LICENSE)
 
@@ -82,7 +82,7 @@ Every file, folder, and shortcut on your Windows Desktop becomes an interactive 
 
 ### Option 1 — MSI Installer (Recommended)
 
-1. Download `BubbleDesk-0.1.0-x86_64.msi` from the [**v0.1.0 Release**](https://github.com/NHWK-cpu/BubbleDesk/releases/tag/v0.1.0).
+1. Download `BubbleDesk-0.1.1-x86_64.msi` from the [**v0.1.1 Release**](https://github.com/NHWK-cpu/BubbleDesk/releases/tag/v0.1.1).
 2. Run the installer — installs per-user into `%LOCALAPPDATA%\Programs\BubbleDesk` with **no administrator privileges** required.
 3. Launch **BubbleDesk** from the Start Menu.
 
@@ -90,7 +90,7 @@ Every file, folder, and shortcut on your Windows Desktop becomes an interactive 
 
 ### Option 2 — Portable Archive (`.zip`)
 
-1. Download the portable `.zip` from [**v0.1.0 Release**](https://github.com/NHWK-cpu/BubbleDesk/releases/tag/v0.1.0).
+1. Download the portable `.zip` from [**v0.1.1 Release**](https://github.com/NHWK-cpu/BubbleDesk/releases/tag/v0.1.1).
 2. Extract it to any folder.
 3. Run `bubbledesk.exe`.
 
@@ -227,7 +227,7 @@ The compiled executable is placed at `target/release/bubbledesk.exe`.
 ### Build MSI Installer
 
 ```sh
-wix build installer/bubbledesk.wxs -ext WixToolset.UI.wixext -d Version=0.1.0 -d ExePath=target/release/bubbledesk.exe -o dist/BubbleDesk-0.1.0-x86_64.msi
+wix build installer/bubbledesk.wxs -ext WixToolset.UI.wixext -d Version=0.1.1 -d ExePath=target/release/bubbledesk.exe -o dist/BubbleDesk-0.1.1-x86_64.msi
 ```
 
 </details>

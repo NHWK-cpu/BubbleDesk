@@ -9,9 +9,9 @@
   <a href="README.id.md"><strong>Bahasa Indonesia</strong></a>
 </p>
 
-[![Release](https://img.shields.io/github/v/release/NHWK-cpu/BubbleDesk?style=flat-square&color=0078D4&label=Rilis)](https://github.com/NHWK-cpu/BubbleDesk/releases/tag/v0.1.0)
+[![Release](https://img.shields.io/github/v/release/NHWK-cpu/BubbleDesk?style=flat-square&color=0078D4&label=Rilis)](https://github.com/NHWK-cpu/BubbleDesk/releases/tag/v0.1.1)
 [![CI](https://img.shields.io/github/actions/workflow/status/NHWK-cpu/BubbleDesk/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/NHWK-cpu/BubbleDesk/actions/workflows/ci.yml)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2022H2%2B-0078D6?style=flat-square&logo=windows)](https://github.com/NHWK-cpu/BubbleDesk/releases/tag/v0.1.0)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2022H2%2B-0078D6?style=flat-square&logo=windows)](https://github.com/NHWK-cpu/BubbleDesk/releases/tag/v0.1.1)
 [![Rust](https://img.shields.io/badge/Dibangun%20dengan-Rust%20%2B%20wgpu-orange?style=flat-square&logo=rust)](Cargo.toml)
 [![License](https://img.shields.io/badge/Lisensi-AGPL--3.0-blue?style=flat-square)](LICENSE)
 
@@ -82,7 +82,7 @@ Setiap file, folder, dan shortcut di Desktop Windows diwakili satu bubble intera
 
 ### Opsi 1 — Installer MSI (Disarankan)
 
-1. Unduh `BubbleDesk-0.1.0-x86_64.msi` dari halaman [**Rilis v0.1.0**](https://github.com/NHWK-cpu/BubbleDesk/releases/tag/v0.1.0).
+1. Unduh `BubbleDesk-0.1.1-x86_64.msi` dari halaman [**Rilis v0.1.1**](https://github.com/NHWK-cpu/BubbleDesk/releases/tag/v0.1.1).
 2. Jalankan installer — dipasang per pengguna di `%LOCALAPPDATA%\Programs\BubbleDesk` **tanpa hak administrator**.
 3. Jalankan **BubbleDesk** dari Start Menu.
 
@@ -90,7 +90,7 @@ Setiap file, folder, dan shortcut di Desktop Windows diwakili satu bubble intera
 
 ### Opsi 2 — Paket Portabel (`.zip`)
 
-1. Unduh arsip `.zip` dari halaman [**Rilis v0.1.0**](https://github.com/NHWK-cpu/BubbleDesk/releases/tag/v0.1.0).
+1. Unduh arsip `.zip` dari halaman [**Rilis v0.1.1**](https://github.com/NHWK-cpu/BubbleDesk/releases/tag/v0.1.1).
 2. Ekstrak ke folder pilihan Anda.
 3. Jalankan `bubbledesk.exe`.
 
@@ -225,7 +225,7 @@ Binary hasil kompilasi berada di `target/release/bubbledesk.exe`.
 ### Membangun Installer MSI
 
 ```sh
-wix build installer/bubbledesk.wxs -ext WixToolset.UI.wixext -d Version=0.1.0 -d ExePath=target/release/bubbledesk.exe -o dist/BubbleDesk-0.1.0-x86_64.msi
+wix build installer/bubbledesk.wxs -ext WixToolset.UI.wixext -d Version=0.1.1 -d ExePath=target/release/bubbledesk.exe -o dist/BubbleDesk-0.1.1-x86_64.msi
 ```
 
 </details>
